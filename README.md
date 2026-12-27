@@ -1,42 +1,37 @@
-# citewise
+# CiteWise
 
-**Ask questions about your own documents and videos. Get answers with sources, from an AI that runs on your own machine.**
+**Your own AI assistant, on your own machine, with your own knowledge base.**
 
-## The problem
+## Why CiteWise
 
-Most people have knowledge locked up in files: papers, reports, lectures, meeting recordings, notes. AI
-assistants are good at answering questions about that kind of material, but using one usually means
-accepting three problems:
+People are moving to open-source models for two reasons: their data stays safe, and open models are now
+capable enough for real work. At the same time, more and more businesses and projects need an LLM as a
+personal assistant, one that knows *their* documents, *their* videos and *their* way of doing things.
 
-1. **Your data leaves your hands.** The strongest models run in someone else's cloud. To ask about a
-   document, you upload it. For patient notes, unpublished research, client files or student records, that
-   is often not allowed, and sometimes it is simply not a risk you want to take.
-2. **You can't check the answer.** A chatbot can sound certain and be wrong. If it doesn't show where an
-   answer came from, you have to find out yourself.
-3. **Doing it privately is hard work.** Open models can run on your own hardware, but you still have to pick
-   one that fits, serve it, read the files, build a search index, write the prompts, check the citations and
-   put an interface on top. That is weeks of work before the first useful answer.
+Getting there is still hard. Inference engines such as [SGLang](https://github.com/sgl-project/sglang) and
+[vLLM](https://github.com/vllm-project/vllm) are powerful, but they leave a lot of the setup to the developer:
+which model fits the hardware, how much context it can hold, how to serve it. And a running model is only the
+start. You still have to build the search, the database, the citations and the website. Most developers have
+never had to make all of that work on whatever machine they are given.
 
-## What citewise does
+**CiteWise does it in one package.** With a few commands, you get a private website where people can chat with
+their own knowledge base. It sets itself up for the hardware it finds, shows the source of every answer, and lets
+people correct the knowledge base from inside the chat.
 
-citewise is that whole system in one package. You point it at a folder, and it gives you a private
-assistant that knows what is in it.
+## Features
 
-**Your data stays with you.** Your files, the search index, the AI model and your chats all live on your
-machine. There is no account and no cloud service, and citewise collects no usage data. Once it is set up,
-it can answer questions with the network unplugged.
-
-**Modern AI on the hardware you already have.** Open models have become small enough to run on edge devices:
-a laptop, a workstation, a server in your lab. citewise looks at your machine, picks a model that fits and
-sets it up. It starts with the smallest current Qwen model and tells you when your machine can run a better one.
-
-**Every answer shows its source.** Answers link to the page of the document or the moment in the video they
-came from, so you can check them in seconds. When nothing in your library is close to the question, citewise
-says so instead of guessing.
-
-> **What to expect.** A small model on a laptop is not as capable as the largest cloud models. citewise makes
-> up for part of that by finding the right passages first, so the model reads the answer instead of having to
-> remember it. It can still get details wrong, which is why the sources are always there to check.
+| | |
+|---|---|
+| **Private by default** | Files, models, chats and the database stay on your machine. No account, no cloud service, no usage tracking. |
+| **Sets itself up for your hardware** | Detects NVIDIA, AMD, Apple Silicon or CPU only, then starts with a model and settings that fit and tells you if a larger one would run. |
+| **A ready-made website** | Chats, projects, a file library and source cards, plus a Think button for harder questions. |
+| **Change the knowledge base in the chat** | Type a correction in plain words, review it, and save it. CiteWise warns you if it conflicts with something you saved before, and later answers use the new version. |
+| **Answers with sources** | Answers link to the page of the document or the moment in the video they came from. If your library has nothing close, CiteWise says so. |
+| **Any kind of data** | PDF, Word, web pages, Markdown, text, subtitles, YouTube links, audio and video. |
+| **Search that combines sources** | Each folder has its own index, searched by meaning and by keyword. The best passages from all of them are ranked together. |
+| **Long chats that keep working** | Older messages are summarized automatically, so a conversation fits in a small model's memory. |
+| **Any open model** | Starts with the smallest current Qwen model through [Ollama](https://ollama.com). Switch to a larger model, or to a vLLM or SGLang server, in the settings. |
+| **Works with your apps** | An OpenAI-compatible API, so existing tools and agents can use your knowledge base. |
 
 ## Quick start
 
@@ -60,6 +55,10 @@ work, `citewise doctor` finds the problem and prints the fix.
 
 **Using an AI assistant to set this up?** Give it [INSTRUCTIONS.md](INSTRUCTIONS.md). It has every step, with
 a check after each one.
+
+> **What to expect.** The default model is small so that it runs almost anywhere, and it can get details wrong.
+> CiteWise helps by finding the right passages first and always showing them. If your machine can run a larger
+> model, `citewise doctor` tells you which one, and the answers get noticeably better.
 
 <details>
 <summary>Install from source</summary>
@@ -89,12 +88,10 @@ print(reply.choices[0].message.content)  # the answer, with markers such as [S1]
 print(reply.citations)  # each source: title, page or timestamp, link, quote
 ```
 
-- **Any material:** PDF, Word, HTML, Markdown, text, subtitles, YouTube links, audio and video. A new
-  project is a new folder, not new code.
+- **No pipeline code:** a new project is a new folder.
 - **One settings file:** `citewise.toml`. Every setting has a default, so you can start with none.
 - **Scriptable:** `ask`, `status`, `doctor` and `jobs` accept `--json`.
-- **Room to grow:** move from a laptop to a [vLLM](https://github.com/vllm-project/vllm) or
-  [SGLang](https://github.com/sgl-project/sglang) server by changing settings. Your app stays the same.
+- **Room to grow:** move from a laptop to a vLLM or SGLang server by changing settings. Your app stays the same.
 
 With `--host 0.0.0.0`, pass the access token as `api_key`. `citewise serve --show-token` prints it.
 
@@ -111,7 +108,7 @@ With `--host 0.0.0.0`, pass the access token as `api_key`. `citewise serve --sho
 
 ## What leaves your machine
 
-Your questions, files and answers don't, with the default settings. citewise uses the network only for:
+Your questions, files and answers don't, with the default settings. CiteWise uses the network only for:
 
 | When | What is contacted |
 |---|---|
@@ -121,7 +118,7 @@ Your questions, files and answers don't, with the default settings. citewise use
 | You set a model server on another machine | that server, which receives your questions and the passages found |
 
 The web app is reachable only from your own computer unless you choose to share it, and sharing requires an
-access token. Indexes and chats are ordinary files that citewise does not encrypt, so use disk encryption if
+access token. Indexes and chats are ordinary files that CiteWise does not encrypt, so use disk encryption if
 the material is sensitive.
 
 ## Hardware
@@ -141,7 +138,7 @@ better answers.
 Embeddings always use `qwen3-embedding:0.6b`, about 1 GB. **Think** (step-by-step reasoning) uses the same
 chat model, so it needs no extra memory.
 
-To use vLLM or SGLang, start the server first, then point citewise at it:
+To use vLLM or SGLang, start the server first, then point CiteWise at it:
 
 ```bash
 vllm serve Qwen/Qwen3.5-0.8B --port 8000      # or: python -m sglang.launch_server --model-path Qwen/Qwen3.5-0.8B --port 8000
@@ -192,7 +189,7 @@ Set `[assistant] owner` in `citewise.toml` to whose views the primary material h
 - **YouTube:** `citewise add <link>` works for a video, a playlist or a channel. The captions are used.
   Add `--watch` to pick up new uploads every 6 hours while `citewise serve` runs.
 - **Video pages you are logged in to** (for example, a course platform): set
-  `[jobs] cookies_from_browser = "chrome"`. citewise only reads; it never posts.
+  `[jobs] cookies_from_browser = "chrome"`. CiteWise only reads; it never posts.
 - **Recordings without captions, or local audio and video files:** install the media extra.
 
 ```bash
