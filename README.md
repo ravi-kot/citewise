@@ -1,48 +1,128 @@
 # citewise
 
-**A local assistant that answers from your own documents, videos and notes, and cites every claim.**
+**Ask questions about your own documents and videos. Get answers with sources, from an AI that runs on your own machine.**
 
-citewise reads your PDFs, Word files, web pages, Markdown, subtitles, YouTube videos and recordings. It
-answers questions about them in a web app, in the terminal, or through an OpenAI-compatible API. Every
-answer links to the exact page or the exact moment in a video. It runs on your own machine: by default
-with [Ollama](https://ollama.com) and the smallest current Qwen model (`qwen3.5:0.8b`), or with a
-[vLLM](https://github.com/vllm-project/vllm) or [SGLang](https://github.com/sgl-project/sglang) server.
+## The problem
 
-- **Cited answers:** `[S1]` for documents, `[V2]` for videos (with "Watch at 00:12:31"), and `[K1]` for knowledge you saved.
-- **Separate collections:** one folder per collection, each with its own index, letter and weight, ranked together.
-- **Videos:** paste a YouTube video, playlist or channel link. Captions are used, so no GPU is needed.
-  Other recordings are transcribed locally, with speaker names.
-- **Saved knowledge:** correct the assistant in plain words. You review each change before it is saved,
-  and conflicts with earlier notes are shown.
-- **Fits the machine:** `citewise init` detects the GPU, VRAM and RAM and picks the models and settings for them.
+Most people have knowledge locked up in files: papers, reports, lectures, meeting recordings, notes. AI
+assistants are good at answering questions about that kind of material, but using one usually means
+accepting three problems:
+
+1. **Your data leaves your hands.** The strongest models run in someone else's cloud. To ask about a
+   document, you upload it. For patient notes, unpublished research, client files or student records, that
+   is often not allowed, and sometimes it is simply not a risk you want to take.
+2. **You can't check the answer.** A chatbot can sound certain and be wrong. If it doesn't show where an
+   answer came from, you have to find out yourself.
+3. **Doing it privately is hard work.** Open models can run on your own hardware, but you still have to pick
+   one that fits, serve it, read the files, build a search index, write the prompts, check the citations and
+   put an interface on top. That is weeks of work before the first useful answer.
+
+## What citewise does
+
+citewise is that whole system in one package. You point it at a folder, and it gives you a private
+assistant that knows what is in it.
+
+**Your data stays with you.** Your files, the search index, the AI model and your chats all live on your
+machine. There is no account and no cloud service, and citewise collects no usage data. Once it is set up,
+it can answer questions with the network unplugged.
+
+**Modern AI on the hardware you already have.** Open models have become small enough to run on edge devices:
+a laptop, a workstation, a server in your lab. citewise looks at your machine, picks a model that fits and
+sets it up. It starts with the smallest current Qwen model and tells you when your machine can run a better one.
+
+**Every answer shows its source.** Answers link to the page of the document or the moment in the video they
+came from, so you can check them in seconds. When nothing in your library is close to the question, citewise
+says so instead of guessing.
+
+> **What to expect.** A small model on a laptop is not as capable as the largest cloud models. citewise makes
+> up for part of that by finding the right passages first, so the model reads the answer instead of having to
+> remember it. It can still get details wrong, which is why the sources are always there to check.
 
 ## Quick start
 
-You need Python 3.10 or newer. These three commands are all it takes:
+You need Python 3.10 or newer.
 
 ```bash
-pip install citewise                 # or: uv tool install citewise
-citewise init my-kb --demo           # detects hardware, installs Ollama and the models (asks first)
-cd my-kb && citewise serve           # opens http://127.0.0.1:8484
+pip install git+https://github.com/ravi-kot/citewise.git
+citewise init my-kb --demo           # checks your hardware; asks before installing Ollama or a model
+cd my-kb
+citewise serve                       # opens http://127.0.0.1:8484
 ```
 
-`--demo` adds a short guide so you can ask a question at once. Add your own material next:
+`--demo` adds a short guide, so you can ask a question right away. Then add your own material:
 
 ```bash
-citewise add ~/papers/ report.docx https://www.youtube.com/watch?v=VIDEO_ID
+citewise add report.docx papers/ https://www.youtube.com/watch?v=VIDEO_ID
 ```
 
-You can also copy files into `my-kb/data/<folder>/`, or use **Library** in the web app.
+You can also copy files into `my-kb/data/<folder>/`, or use **Library** in the web app. If something doesn't
+work, `citewise doctor` finds the problem and prints the fix.
+
+**Using an AI assistant to set this up?** Give it [INSTRUCTIONS.md](INSTRUCTIONS.md). It has every step, with
+a check after each one.
 
 <details>
 <summary>Install from source</summary>
 
 ```bash
-git clone https://github.com/ravi-kot/citewise.git && cd citewise
-uv sync                              # or: python -m venv .venv && .venv/bin/pip install -e .
+git clone https://github.com/ravi-kot/citewise.git
+cd citewise
+uv sync                              # or create a virtual environment and run: pip install -e .
 uv run citewise init my-kb --demo
 ```
 </details>
+
+## For developers
+
+You don't have to build the retrieval pipeline. Run `citewise serve` and call it like any OpenAI-compatible
+model. If your app already uses the OpenAI client, you change the address:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8484/v1", api_key="not-needed")
+reply = client.chat.completions.create(
+    model="citewise",
+    messages=[{"role": "user", "content": "How do I add a YouTube video?"}],
+)
+print(reply.choices[0].message.content)  # the answer, with markers such as [S1]
+print(reply.citations)  # each source: title, page or timestamp, link, quote
+```
+
+- **Any material:** PDF, Word, HTML, Markdown, text, subtitles, YouTube links, audio and video. A new
+  project is a new folder, not new code.
+- **One settings file:** `citewise.toml`. Every setting has a default, so you can start with none.
+- **Scriptable:** `ask`, `status`, `doctor` and `jobs` accept `--json`.
+- **Room to grow:** move from a laptop to a [vLLM](https://github.com/vllm-project/vllm) or
+  [SGLang](https://github.com/sgl-project/sglang) server by changing settings. Your app stays the same.
+
+With `--host 0.0.0.0`, pass the access token as `api_key`. `citewise serve --show-token` prints it.
+
+## How it works
+
+1. **Read.** Files are split into passages. Videos use their captions, or are transcribed on your machine.
+2. **Index.** Each folder gets its own search index, by meaning and by keyword.
+3. **Find.** A question searches every folder. The best passages are ranked together, and your main
+   material wins close calls against reference books and other people's work.
+4. **Answer.** The model is told to answer from those passages only and to mark each source: `[S1]` for a
+   document, `[V2]` for a video.
+5. **Correct.** If something is wrong, say so in plain words. You review the correction before it is saved,
+   and later answers use it, marked `[K1]`.
+
+## What leaves your machine
+
+Your questions, files and answers don't, with the default settings. citewise uses the network only for:
+
+| When | What is contacted |
+|---|---|
+| Setup | the Ollama and Hugging Face download servers, to fetch the models |
+| You add a link | the site you linked to, such as YouTube |
+| You turn on live search (off by default) | PubMed, which receives keywords from the question |
+| You set a model server on another machine | that server, which receives your questions and the passages found |
+
+The web app is reachable only from your own computer unless you choose to share it, and sharing requires an
+access token. Indexes and chats are ordinary files that citewise does not encrypt, so use disk encryption if
+the material is sensitive.
 
 ## Hardware
 
@@ -116,8 +196,9 @@ Set `[assistant] owner` in `citewise.toml` to whose views the primary material h
 - **Recordings without captions, or local audio and video files:** install the media extra.
 
 ```bash
-pip install "citewise[media]"        # faster-whisper, pyannote, spaCy (several GB, includes PyTorch)
-hf auth login                        # once, after accepting the terms of pyannote/speaker-diarization-community-1
+# faster-whisper, pyannote, spaCy (several GB, includes PyTorch)
+pip install "citewise[media] @ git+https://github.com/ravi-kot/citewise.git"
+hf auth login        # once, after accepting the terms of pyannote/speaker-diarization-community-1
 citewise voices add "Dr. Jane Smith" sample.mp3    # optional: names this speaker in new transcripts
 ```
 
@@ -148,20 +229,6 @@ are replaced with "Member A", "Member B", and so on.
 Every command accepts `-w DIR` to work on a workspace other than the current one. Every setting can be
 overridden with an environment variable, `CITEWISE_<SECTION>_<KEY>`, for example
 `CITEWISE_MODELS_CHAT=qwen3.5:4b citewise serve`.
-
-## API
-
-`citewise serve` also serves an OpenAI-compatible endpoint, so any OpenAI client or chat UI can use your
-library:
-
-```bash
-curl http://127.0.0.1:8484/v1/chat/completions -H "Content-Type: application/json" \
-  -d '{"model": "citewise", "messages": [{"role": "user", "content": "What does the guide say about videos?"}]}'
-```
-
-The reply is a standard chat completion with one extra field, `citations`: a list of the sources cited,
-each with its title, page or timestamp, link and quote. With `--host 0.0.0.0`, send the token as
-`Authorization: Bearer <token>`. `citewise serve --show-token` prints it.
 
 ## FAQ
 

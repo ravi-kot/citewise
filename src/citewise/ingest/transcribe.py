@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import gc
 import json
+import os
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -37,6 +38,9 @@ WHISPER_GHOSTS = re.compile(
     r"(?:www\.)?\w+\.(?:com|org) (?:community)?)\s*$",
     re.I,
 )
+
+# pyannote reports usage (recording length, speaker count) to its makers unless told not to.
+os.environ.setdefault("PYANNOTE_METRICS_ENABLED", "false")
 
 _models: dict = {}
 
