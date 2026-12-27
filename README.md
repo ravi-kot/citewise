@@ -1,22 +1,33 @@
 # CiteWise
 
-**A local-first framework for building personal, knowledge-grounded AI assistants.**
+**The missing application layer between open-weight AI models and useful, everyday intelligence.**
 
-CiteWise brings open-weight language models, retrieval-augmented generation (RAG), persistent knowledge management, and a ready-to-use web interface together in a single Python package.
+Open-weight models made AI something you can own. CiteWise makes it something you can use every day: an assistant that runs on your own hardware, knows your material, shows its sources, and remembers what you teach it.
 
-Deploy an assistant on your own hardware, connect it to your own knowledge base, and improve what it knows directly through conversation.
+## Vision
 
-## Why CiteWise?
+Anyone can now download a capable language model and run it on their own machine. That is a remarkable shift, but a model by itself is only raw capability. It has never read your documents. It cannot show you where an answer came from. Correct it today, and it will have forgotten by the next conversation.
 
-The growing availability of capable open-weight models is making it increasingly practical to run AI locally. For individuals, businesses, researchers, and organizations working with sensitive or proprietary information, local inference offers greater control over where their data is processed.
+Inference engines such as [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), and [SGLang](https://github.com/sgl-project/sglang) have made it practical to *run* these models. Making them *useful* is still left to each developer, who has to assemble document ingestion, embeddings, retrieval, memory, citations, and an interface, and then make it all fit the hardware at hand.
 
-While much of the AI ecosystem is moving towards autonomous agents and complex workflows, many real-world problems require something simpler: a dependable personal assistant that understands a specific body of knowledge, retrieves the right information, and explains where its answers come from.
+**CiteWise is that layer, ready to use.**
 
-Inference engines such as Ollama, [vLLM](https://github.com/vllm-project/vllm), and [SGLang](https://github.com/sgl-project/sglang) make model serving accessible, but an inference engine alone is not a knowledge assistant. Developers still need to integrate document ingestion, embeddings, retrieval, conversation memory, knowledge management, and an application interface. Selecting suitable models and configuring them for different hardware adds another layer of complexity.
+| Layer | What it gives you | Provided by |
+| --- | --- | --- |
+| **Everyday intelligence** | Answers you can check, from knowledge you control | Your assistant |
+| **Application layer** | Knowledge, retrieval, memory, citations, web app, and API | **CiteWise** |
+| **Inference engine** | Efficient model serving | Ollama, vLLM, SGLang, llama.cpp |
+| **Open-weight model** | Language and reasoning | Qwen by default, or another model your engine serves |
+| **Hardware** | Compute you control | Laptop, workstation, or server |
 
-**CiteWise bridges the gap between model inference and a usable knowledge-grounded AI application.**
+Four principles shape it:
 
-Instead of building the entire application stack from scratch, developers can create a dedicated assistant for an individual, team, or domain from a directory of files. The assistant can learn new facts and corrections through explicit, user-approved knowledge updates, without retraining the language model.
+- **It knows your world.** Point it at a folder of documents, notes, lectures, and recordings. That becomes what the assistant knows.
+- **It shows its work.** Answers cite the page, passage, or video moment behind them, so trust can come from checking.
+- **It learns from you.** Correct it in conversation, approve the change, and later answers can build on it. No retraining.
+- **It stays yours.** By default, the model, the knowledge, and the conversations all stay on your machine.
+
+We believe every person, team, and field of expertise should be able to have an assistant like this, without giving up their data and without an engineering team to build it. With CiteWise, it starts with a folder of files and a few commands.
 
 ## Features
 
