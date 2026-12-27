@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "citewise"
+dynamic = ["version"]
+description = "A local assistant that answers from your own documents, videos and notes, and cites every claim."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "citewise contributors" }]
+keywords = ["rag", "retrieval-augmented-generation", "llm", "qwen", "ollama", "vllm", "citations", "local-first"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.7,<3",
+    "pymupdf>=1.24",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "python-multipart>=0.0.9",
+    "yt-dlp>=2025.1.1",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+# Transcribe videos and audio with speaker labels (pulls in PyTorch; several GB).
+media = [
+    "faster-whisper>=1.1",
+    "pyannote.audio>=3.3",
+    "av>=12",
+    "spacy>=3.7",
+]
+dev = ["pytest>=8", "httpx2", "ruff>=0.6", "build>=1.2"]
+
+[project.scripts]
+citewise = "citewise.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/citewise/citewise#readme"
+Source = "https://github.com/citewise/citewise"
+
+[tool.hatch.version]
+path = "src/citewise/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/citewise"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/citewise", "tests", "README.md", "INSTRUCTIONS.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B008", "SIM118"]  # sqlite3.Row needs .keys()
