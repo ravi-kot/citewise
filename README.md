@@ -1,252 +1,263 @@
 # CiteWise
 
-**The missing application layer between open-weight AI models and useful, everyday intelligence.**
+**An AI assistant built around your knowledge, not just a language model.**
 
-Open-weight models made AI something you can own. CiteWise makes it something you can use every day: an assistant that runs on your own hardware, knows your material, shows its sources, and remembers what you teach it.
+CiteWise is an open-source framework for turning locally hosted language models into personal and domain-specific AI assistants. Give it your documents, research, notes, and recordings, and launch a web application that can reason over your knowledge, cite its sources, and incorporate the information you teach it.
 
-## Vision
+**New here?** [Try it in four commands](#quick-start) · [Find what you need](#find-what-you-need) · [See what it can do](#what-citewise-makes-possible) · [Call it from your app](#use-citewise-in-your-own-application)
 
-Anyone can now download a capable language model and run it on their own machine. That is a remarkable shift, but a model by itself is only raw capability. It has never read your documents. It cannot show you where an answer came from. Correct it today, and it will have forgotten by the next conversation.
+## Is this for you?
 
-Inference engines such as [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), and [SGLang](https://github.com/sgl-project/sglang) have made it practical to *run* these models. Making them *useful* is still left to each developer, who has to assemble document ingestion, embeddings, retrieval, memory, citations, and an interface, and then make it all fit the hardware at hand.
+**Use CiteWise to build:**
 
-**CiteWise is that layer, ready to use.**
+- a **personal assistant** over your own notes, documents, and recordings;
+- a **research assistant** that answers from your papers and shows the page it used;
+- a **team assistant** for internal documentation and procedures;
+- a **teaching assistant** grounded in your lectures and textbooks;
+- a **knowledge backend** for an app that already speaks the OpenAI API.
 
-| Layer | What it gives you | Provided by |
-| --- | --- | --- |
-| **Everyday intelligence** | Answers you can check, from knowledge you control | Your assistant |
-| **Application layer** | Knowledge, retrieval, memory, citations, web app, and API | **CiteWise** |
-| **Inference engine** | Efficient model serving | Ollama, vLLM, SGLang, llama.cpp |
-| **Open-weight model** | Language and reasoning | Qwen by default, or another model your engine serves |
-| **Hardware** | Compute you control | Laptop, workstation, or server |
+**Look elsewhere if you need** an agent that takes actions for you, separate accounts and permissions for each user, or a fine-tuned model.
 
-Four principles shape it:
+## Why we built CiteWise
 
-- **It knows your world.** Point it at a folder of documents, notes, lectures, and recordings. That becomes what the assistant knows.
-- **It shows its work.** Answers cite the page, passage, or video moment behind them, so trust can come from checking.
-- **It learns from you.** Correct it in conversation, approve the change, and later answers can build on it. No retraining.
-- **It stays yours.** By default, the model, the knowledge, and the conversations all stay on your machine.
+Running powerful language models is becoming easier. Building useful applications around them is still unnecessarily difficult.
 
-We believe every person, team, and field of expertise should be able to have an assistant like this, without giving up their data and without an engineering team to build it. With CiteWise, it starts with a folder of files and a few commands.
+Open-weight models give developers the opportunity to build AI systems on infrastructure they control. Inference engines such as [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), and [SGLang](https://github.com/sgl-project/sglang) have made local and self-hosted inference increasingly practical. Yet the moment a developer wants to build an assistant around their own expertise, the problem becomes much larger than serving a model.
 
-## Features
+Where does its knowledge come from? How does it distinguish a relevant source from an irrelevant one? How does it remember a correction made yesterday? How do conversations remain usable within a limited context window? And how do you make all of this accessible to someone who is not an AI engineer?
 
-| Feature | Description |
-| --- | --- |
-| Local-first inference | Run inference on your own machine with Ollama, or connect to a self-hosted model server. |
-| Hardware-aware setup | Detect CPU, RAM, disk space, and supported GPUs; recommend models that fit available resources. |
-| Backend-independent interface | Connect chat and embedding models through Ollama or OpenAI-compatible endpoints, including vLLM, SGLang, llama.cpp, and LM Studio. |
-| Personal web application | Create a named assistant with a browser-based chat, organized conversations, a document library, saved knowledge, and source previews. |
-| Hybrid RAG | Combine semantic vector search and BM25 keyword retrieval, with cross-collection ranking, deduplication, and source diversity. |
-| Source-grounded answers | Trace answers to source documents, pages, transcript excerpts, and video timestamps where available. |
-| Editable knowledge base | Add, replace, search, or remove persistent knowledge. Confirm conversational corrections before they affect future answers. |
-| Context compaction | Automatically summarize older exchanges, retain recent conversation context, and manually compact long conversations when needed. |
-| Local persistence | Store chats, knowledge, and ingestion caches in SQLite and maintain collection indexes as local files. No separate vector database service is required. |
-| Document and media ingestion | Ingest PDF, DOCX, Markdown, HTML, text, subtitles, and supported video links; optionally transcribe audio and video locally. |
-| Developer API | Use an OpenAI-compatible chat completions endpoint, an application REST API, or a scriptable command-line interface. |
+These are fundamental requirements of a knowledge assistant, not problems every developer should have to solve independently.
+
+While autonomous agents receive much of the attention in AI development, a significant class of problems calls for a different approach. Researchers need to explore their findings. Engineers need to navigate technical knowledge. Educators need assistants grounded in their own teaching material. Organizations need to make their accumulated expertise accessible without routinely sending it to an external service.
+
+They do not necessarily need an agent that acts on their behalf. They need an assistant that understands the information they work with.
+
+CiteWise was created to make building that assistant straightforward.
+
+It provides the layer between model serving and the end user: knowledge ingestion, retrieval, citation management, persistent knowledge, conversation memory, and an application interface. The same assistant can start on a laptop and connect to a larger inference server as its requirements grow.
+
+**Choose the model. Define the knowledge. Control the application.**
 
 ## Quick start
 
-**Requirements:** Python 3.10 or newer, sufficient disk space for the models and indexes, and a local or reachable inference backend.
+You need Python 3.10 or newer and about 2 GB of disk space for the default models. A GPU helps but is not required.
 
 ```bash
 pip install git+https://github.com/ravi-kot/citewise.git
-
 citewise init my-kb --demo --name "My Assistant"
 cd my-kb
 citewise serve
 ```
 
-Open **http://127.0.0.1:8484** if the browser does not open automatically.
+Your assistant is available at **http://127.0.0.1:8484**. Ask it *"How do I add a YouTube video?"* and you get an answer with its source:
 
-The initializer checks your hardware and offers to install Ollama or download the default models if necessary. The `--demo` flag includes a short sample document.
+```text
+To add a YouTube video, run `citewise add` followed by the link to the video [S1].
 
-Add your own material using the web application's Library or the CLI:
+Sources:
+  [S1] citewise quick guide (Documents)
+```
+
+`[S1]` marks the passage the answer came from. In the web app, open the source to read it.
+
+CiteWise detects your hardware, prepares a model configuration, and offers to install Ollama or download models when needed. The demo workspace includes a guide so you can try the assistant immediately.
+
+Add your own knowledge using the web interface or command line:
 
 ```bash
 citewise add report.pdf notes/ --to documents
 citewise add "https://www.youtube.com/watch?v=VIDEO_ID" --to videos
-
-citewise ask "How do I add a YouTube video?"      # the demo guide answers this one
+citewise ask "What does the report say about response times?"
 ```
 
-Run `citewise doctor` to diagnose model availability, configuration, hardware, indexing, and other setup issues.
+If something does not work, run `citewise doctor`. It checks your setup and prints a fix for each problem.
 
-For an AI-agent-assisted installation, see [INSTRUCTIONS.md](INSTRUCTIONS.md).
+## Find what you need
 
-<details>
-<summary>Install from source</summary>
+| I want to... | Do this |
+| --- | --- |
+| Ask questions about my files | `citewise add <files or folders>`, then ask in the web app or with `citewise ask` |
+| Search videos and lectures | `citewise add <YouTube link>`; for recordings without captions, see [Audio and video](#audio-and-video) |
+| Correct something it got wrong | Type `Update knowledge: ...` in a chat and approve the change |
+| Get better answers | `citewise doctor` shows the larger models your machine can run; see [Configure your models](#configure-your-models) |
+| Keep my work separate from other people's | Use one folder per source; see [Structure your knowledge](#structure-your-knowledge) |
+| Use it from my own code | Point any OpenAI client at `http://127.0.0.1:8484/v1`; see [the example](#use-citewise-in-your-own-application) |
+| Use my own vLLM or SGLang server | See [Use vLLM, SGLang, or another model server](#use-vllm-sglang-or-another-model-server) |
+| Share it on my network | `citewise serve --host 0.0.0.0`; read [Data control and deployment](#data-control-and-deployment) first |
+| Let an AI coding agent install it | Give the agent [INSTRUCTIONS.md](INSTRUCTIONS.md) |
 
-```bash
-git clone https://github.com/ravi-kot/citewise.git
-cd citewise
-uv sync
-uv run citewise init my-kb --demo
-uv run citewise -w my-kb serve
-```
+## What CiteWise makes possible
 
-Alternatively, install the cloned repository in a Python virtual environment using `pip install -e .`.
+### Give an assistant knowledge it was never trained on
 
-</details>
+Connect your own documents, notes, lectures, research papers, and recordings to the model through retrieval-augmented generation (RAG). Each collection is indexed independently, allowing material from different people, organizations, and domains to remain distinguishable.
 
-## How it works
+CiteWise combines semantic vector search with BM25 keyword search using reciprocal rank fusion. A global ranking stage accounts for relevance, source roles, speakers, and available publication information. Deduplication and diversity-aware selection keep repeated material from overwhelming the evidence.
+
+Responses are grounded in retrieved passages and link to source documents, pages, transcript excerpts, or video timestamps where available. When the available material does not adequately support an answer, CiteWise can explain that the information is missing rather than inventing a source. Citations help users verify answers; they do not guarantee accuracy.
+
+### Let knowledge change without changing the model
+
+An assistant's knowledge should not become obsolete the moment a document is published.
+
+Suppose a procedure changes, a measurement is corrected, or a user discovers that the assistant's answer reflects an outdated fact. With CiteWise, they can address this directly in conversation:
+
+> Update knowledge: The new review deadline is Friday rather than Wednesday.
+
+CiteWise proposes a knowledge update for approval. A confirmed update is stored with searchable metadata and embeddings, and can be used as evidence in subsequent chats. Saved entries can be replaced or removed, and cited separately from original documents.
+
+This creates an explicit, inspectable mechanism for evolving knowledge without fine-tuning the language model or silently modifying the original source material.
+
+### Make context a managed resource
+
+CiteWise keeps conversation continuity through a combination of recent messages and a running summary of earlier exchanges. Users can compact a chat manually, and automatic compaction is triggered when the history budget is exceeded.
+
+Retrieval supplies relevant knowledge on demand rather than placing the entire library in the prompt. This separates long-term knowledge from short-term conversation memory and helps smaller context windows remain useful.
+
+### Build once, choose your inference infrastructure
+
+CiteWise supports Ollama and OpenAI-compatible inference servers, including vLLM, SGLang, llama.cpp, and LM Studio. Chat and embedding models can be configured independently.
+
+Hardware detection provides recommendations based on CPU, RAM, disk space, and supported GPUs, including NVIDIA, AMD, and Apple Silicon where supported by the selected backend.
+
+The application does not need to be rewritten for each deployment environment. Model serving and accelerator configuration remain the responsibility of the inference backend.
+
+### Put the assistant in the hands of the user
+
+Every workspace includes a ready-to-use browser application with chat, organized projects, a document library, source inspection, saved knowledge, and background ingestion jobs.
+
+For developers, the same system is accessible through an OpenAI-compatible chat completions API, REST endpoints, and a scriptable command-line interface.
+
+## System design
 
 ```mermaid
 flowchart TD
-    Sources["Documents, notes, recordings and video links"] --> Ingest["Parse, transcribe and chunk"]
-    Ingest --> Index["Collection indexes: embeddings and text"]
-    User["Chat UI / CLI / API"] --> Retrieve["Hybrid retrieval"]
-    Index --> Retrieve
-    Knowledge["Persistent, user-approved knowledge"] --> Retrieve
-    Retrieve --> Rank["Rank, deduplicate and select evidence"]
-    Rank --> Context["Evidence and conversation context"]
-    Memory["Conversation summary and recent messages"] --> Context
-    Context --> LLM["Configurable inference backend"]
-    LLM --> Answer["Answer with source citations"]
-    Answer --> User
-    User --> Approval["Propose and confirm knowledge updates"]
-    Approval --> Knowledge
+    A["Documents / transcripts / recordings"] --> B["Ingestion and collection indexes"]
+    C["Confirmed knowledge"] --> D["Hybrid retrieval and ranking"]
+    B --> D
+    E["User question"] --> D
+    E --> F["Conversation context"]
+    G["Recent turns and compacted history"] --> F
+    D --> H["Selected evidence and prompt"]
+    F --> H
+    H --> I["Ollama or OpenAI-compatible backend"]
+    I --> J["Answer with evidence and citations"]
+    E --> K["Proposed knowledge update"]
+    K --> L["User approval"]
+    L --> C
 ```
 
-### Retrieval and ranking
+CiteWise does not introduce a new inference engine or train a new language model. It makes existing inference infrastructure usable as a complete knowledge application.
 
-CiteWise maintains an independent index for each collection. At query time, it computes a shared query embedding and searches collections using both cosine similarity and BM25. Reciprocal rank fusion combines the two retrieval methods.
+## Features
 
-Candidates are then ranked across collections, taking into account relevance, collection roles, requested speakers, and recency where available. Near-duplicate passages are removed, and a diversity-aware selection limits how much evidence comes from any one source.
-
-Instead of passing the entire document library to the model, CiteWise passes a compact selection of relevant evidence along with the conversation context. By default, the retrieval target is eight passages, with a maximum of two per source during the main ranking stage.
-
-The model is instructed to ground its answers in this evidence. Citation identifiers are checked against retrieved sources, and insufficient evidence can result in a response explaining that the answer could not be found. Citations make verification easier; they do not guarantee factual accuracy.
-
-### Knowledge that evolves through conversation
-
-A personal assistant needs more than static document retrieval. Its knowledge may change as the user corrects a fact, establishes a preference, or records a new decision.
-
-For example, in the chat interface, enter:
-
-> Update knowledge: Our engineering review takes place on Tuesday, not Thursday.
-
-CiteWise presents a proposed knowledge update for confirmation. You can save it, replace a related entry when appropriate, or cancel the update.
-
-Confirmed knowledge is stored separately from the source documents, with metadata and embeddings for retrieval. Future answers can use the correction as evidence, marked with citations such as `[K1]`. You can also search saved knowledge by topic or date and remove items through the interface.
-
-This is an application-level knowledge update, not model fine-tuning. Original source documents remain intact.
-
-### Conversation context
-
-Long conversations do not need to be sent to the model in their entirety. CiteWise maintains a running summary of older messages and preserves recent exchanges for follow-up questions. Compaction is triggered when the configured history budget is exceeded, and users can also trigger it manually.
-
-Conversation memory and saved knowledge serve different purposes: conversation memory maintains continuity within a chat, while confirmed knowledge is available for retrieval across chats in the same workspace.
-
-## Hardware and inference backends
-
-CiteWise is designed to minimize hardware-specific application code. It detects available system resources and supports CPU-only systems, NVIDIA and AMD GPUs, and Apple Silicon through compatible inference backends.
-
-| Backend | Typical deployment |
+| Area | Capabilities |
 | --- | --- |
-| Ollama (default) | Local laptops and workstations, including CPU-only setups |
-| vLLM | Self-hosted model servers and higher-throughput inference |
-| SGLang | Self-hosted model servers for scalable or optimized inference |
-| Other OpenAI-compatible servers | Custom deployments using llama.cpp, LM Studio, or another compatible server |
+| Inference | Local-first operation, hardware-aware configuration, independent chat and embedding endpoints, optional reasoning mode |
+| Retrieval | Semantic embeddings, BM25, reciprocal rank fusion, collection-aware global ranking and source diversity |
+| Knowledge | User-approved additions and replacements, persistent storage, topic/date search and removal |
+| Context | Automatic and manual conversation compaction |
+| Sources | Document citations, transcript excerpts, page previews and video timestamps where available |
+| Ingestion | PDF, DOCX, HTML, Markdown, text, SRT, VTT, supported video links, optional audio/video transcription |
+| Application | Browser chat, projects, Library, knowledge management and background jobs |
+| Persistence | SQLite-backed chats, knowledge and caches, with local per-collection indexes |
+| Integration | OpenAI-compatible endpoint, REST API, CLI and structured JSON output |
 
-The default configuration uses lightweight Qwen models:
+## Configure your models
+
+The default Ollama setup uses lightweight Qwen models:
 
 - Chat: `qwen3.5:0.8b`
 - Embeddings: `qwen3-embedding:0.6b`
 
-Larger models can be selected based on memory availability, latency, and workload requirements:
+The default chat model is small so that it runs almost anywhere, and it can get details wrong. If your machine can run a larger model, switch to it; answers get noticeably better:
 
 ```bash
+citewise doctor
 citewise models list
 citewise models use qwen3.5:4b
 ```
 
-Use `citewise doctor` for hardware-specific recommendations. Actual model fit depends on quantization, context size, backend, and available memory.
+Actual memory usage depends on model quantization, context length, available memory, and the inference backend.
 
-### Connect to an existing inference server
+### Use vLLM, SGLang, or another model server
 
-For vLLM, SGLang, or another OpenAI-compatible server, configure CiteWise with the endpoint and model names it serves:
+Start the desired inference server first, then connect CiteWise to it:
 
 ```bash
 citewise init my-kb --backend openai --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen3.5-4B
 ```
 
-The inference server must already be running. Both chat completions and embeddings must be available, either through the same endpoint or separately. For example, run chat on vLLM or SGLang and use Ollama for embeddings by setting these values in `citewise.toml` (add the two `embedding_` lines that are not there yet):
+CiteWise requires both a chat model and an embedding model. If your chat server does not serve embeddings, configure a separate endpoint in the existing `[models]` section of `citewise.toml` (add the two `embedding_` lines, which are not there by default). For example:
 
 ```toml
 [models]
 backend = "openai"
 base_url = "http://127.0.0.1:8000/v1"
 chat = "Qwen/Qwen3.5-4B"
+
 embedding_backend = "ollama"
 embedding_base_url = "http://127.0.0.1:11434"
 embedding = "qwen3-embedding:0.6b"
 ```
 
-Ensure the embedding model is available on Ollama. If you change the embedding model for an existing workspace, rebuild the document indexes with `citewise index --force`. Saved knowledge is tied to the embedding model it was saved with: entries saved under the old model are not used in answers until you save them again.
+This example requires a running Ollama instance with the embedding model available.
 
-CiteWise abstracts how the application communicates with the inference backend; the backend still handles model serving, accelerator support, and its own runtime configuration.
+When changing the embedding model of an existing workspace, run `citewise index --force` to rebuild document indexes. Saved knowledge from the previous embedding model must be saved again before it can be retrieved by the new model.
 
-## Knowledge base organization
+## Structure your knowledge
 
-Each CiteWise workspace is independent:
+A CiteWise workspace is a directory that contains both configuration and knowledge:
 
 ```text
 my-kb/
 ├── citewise.toml
 ├── data/
 │   ├── documents/
-│   ├── videos/
-│   ├── reference/
-│   └── papers/
-└── .citewise/          # generated indexes, chats, saved knowledge and jobs
+│   ├── lectures/
+│   ├── papers/
+│   └── reference/
+└── .citewise/      # indexes, chats, saved knowledge, and jobs
 ```
 
-Every folder under `data/` is a collection, which allows users to keep different sources or types of knowledge separate. An optional `collection.toml` defines its role, citation prefix, ranking weight, and speaker metadata.
-
-| Collection role | Example |
-| --- | --- |
-| `primary` | A user's own writing, company procedures, or technical documentation |
-| `transcript` | Lectures, presentations, or recorded discussions |
-| `qa_transcript` | Office hours, coaching calls, or recorded question-and-answer sessions |
-| `guest` | Interviews or contributions from other experts |
-| `reference` | Textbooks and background material |
-| `external` | Research papers or material from external authors |
-
-Example `data/videos/collection.toml`:
+Collections are represented by folders under `data/`. Give a collection a specific role, citation prefix, ranking weight, and speaker metadata by adding a `collection.toml` file:
 
 ```toml
-title = "Engineering lectures"
+title = "Technical lectures"
 letter = "L"
 role = "transcript"
 weight = 0.05
 speakers = ["Dr. Jane Smith"]
 ```
 
-CiteWise gives different roles sensible ranking weights, rather than treating every source as equally authoritative. You can set the assistant's name, the owner of the primary material, and additional instructions in `citewise.toml`.
+The role tells CiteWise how to treat the material. Without a `collection.toml`, it is guessed from the folder name (`lectures` becomes `transcript`, `papers` becomes `external`).
 
-### Document, audio, and video support
+| Role | Use it for |
+| --- | --- |
+| `primary` | Your own or your organization's documents. Favored when sources are equally relevant. |
+| `transcript` | Your own lectures, talks, and videos |
+| `qa_transcript` | Calls and Q&A sessions. Participants' names are removed when CiteWise transcribes the recording. |
+| `guest` | Talks and interviews by other people |
+| `reference` | Textbooks and background material |
+| `external` | Research papers and other outside work |
 
-- **Documents:** PDF, DOCX, HTML, Markdown, and plain text.
-- **Transcripts:** SRT and VTT subtitles, captioned video links, and text transcripts.
-- **Video and audio:** Local transcription with the optional media dependencies.
-- **YouTube:** Add video, playlist, or channel links. Use `--watch` to check for new recordings periodically while the application is running.
+Configure the assistant's name, owner, instructions, inference backend, retrieval settings, and job policies in the workspace's `citewise.toml`.
 
-For local recordings and media without captions:
+### Audio and video
+
+CiteWise can ingest supported video links and subtitles directly. To index local audio recordings, videos, or media without captions, install the optional media dependencies:
 
 ```bash
 pip install "citewise[media] @ git+https://github.com/ravi-kot/citewise.git"
 ```
 
-The media pipeline uses faster-whisper for transcription and supports speaker diarization with pyannote. Speaker diarization requires accepting the terms of `pyannote/speaker-diarization-community-1` on Hugging Face and running `hf auth login` once; without it, transcripts have no speaker labels.
+The media pipeline uses faster-whisper for transcription and supports speaker diarization with pyannote. To enable the diarization model, accept the terms of `pyannote/speaker-diarization-community-1` on Hugging Face and run `hf auth login`. Without it, transcripts have no speaker labels.
 
-Transcription and indexing jobs are queued in the background when using the web application. Transcription can run automatically, during a scheduled quiet period, or be disabled according to the workspace configuration.
+Video playlists and channels may also be added with `--watch` to check periodically for new material while the web application is running.
 
-## Developer integration
+## Use CiteWise in your own application
 
-CiteWise exposes an OpenAI-compatible API, so applications can consume the retrieval-and-generation pipeline without implementing it themselves.
-
-Start the service with `citewise serve`, install the OpenAI Python client if needed, and connect to the local API:
+While `citewise serve` is running, your assistant is also an OpenAI-compatible endpoint. If your app already uses the OpenAI client (`pip install openai`), only the address changes:
 
 ```python
 from openai import OpenAI
@@ -265,63 +276,59 @@ print(response.choices[0].message.content)
 print(response.model_extra.get("citations", []))
 ```
 
-The response includes a custom `citations` field with source metadata. The application also exposes REST endpoints for chats, projects, knowledge, documents, and background jobs.
+The service exposes an additional `citations` field containing source metadata. REST endpoints also provide access to chat management, projects, the document library, saved knowledge, and background jobs.
 
-### CLI reference
+### Command-line interface
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
-| `citewise init [DIR]` | Initialize a workspace and configure inference |
-| `citewise add SOURCE...` | Add and index files, directories, or links |
+| `citewise init [DIR]` | Create and configure a workspace |
+| `citewise add SOURCE...` | Add and index files, folders, or links |
 | `citewise serve` | Launch the web application and API |
-| `citewise ask "question"` | Ask a knowledge-grounded question from the terminal |
-| `citewise index` | Rebuild or update collection indexes |
-| `citewise doctor` | Diagnose hardware, configuration, and model availability |
-| `citewise status` | Inspect collections, indexed passages, and saved knowledge |
-| `citewise models list` | Display configured models and hardware recommendations |
-| `citewise models use NAME` | Switch the chat model |
-| `citewise jobs` | Inspect background indexing and transcription jobs |
+| `citewise ask "question"` | Query workspace knowledge |
+| `citewise index` | Update or rebuild collection indexes |
+| `citewise doctor` | Diagnose setup and hardware |
+| `citewise status` | Inspect workspace state |
+| `citewise models list` | View configured and recommended models |
+| `citewise models use NAME` | Change the chat model |
+| `citewise jobs` | Inspect indexing and transcription jobs |
 | `citewise voices add NAME FILE` | Register a reference voice for speaker identification |
 
-The `ask`, `status`, `doctor`, and `jobs` commands support `--json` output for automation. Use `citewise -w DIR <command>` to select a workspace from another directory.
+Use `--json` with `ask`, `doctor`, `status`, and `jobs` for programmatic integrations. Select a workspace with `citewise -w DIR <command>`.
 
-## Use cases
+## Data control and deployment
 
-- **Personal knowledge assistant:** Search across notes, saved documents, recordings, and user-approved facts.
-- **Research assistant:** Explore research papers and technical reports with traceable citations.
-- **Enterprise knowledge assistant:** Build an internal interface for product documentation, standard operating procedures, and technical knowledge.
-- **Educational assistant:** Retrieve explanations and references from textbooks, lecture recordings, and course material.
-- **Domain expert assistant:** Provide an assistant based on an individual's own publications, talks, and approved guidance while distinguishing primary and external sources.
+The default setup runs inference and the application locally. After models and source data have been downloaded, local-only workflows can operate without a cloud AI service. Online source ingestion, optional live search, and remote inference require network access; remote endpoints may receive prompts and relevant knowledge.
 
-## Privacy and deployment
-
-By default, CiteWise binds to localhost and uses local inference. Once models and source material are available, local-only workflows do not require a cloud AI service.
-
-Network access may be needed to download models, import online material, refresh watched sources, use optional PubMed search, or communicate with a remote inference endpoint. With a remote backend, both prompts and retrieved evidence may be transmitted to that server.
-
-To share the web app on a trusted network:
+To make a workspace accessible on a trusted local network:
 
 ```bash
 citewise serve --host 0.0.0.0
 ```
 
-CiteWise requires an access token when binding to a non-local interface. There are no separate user accounts: everyone with the token shares the same workspace, including its chats and saved knowledge. Use HTTPS and appropriate network controls before exposing an instance outside a trusted environment. The workspace is not encrypted by CiteWise; use disk encryption and filesystem permissions for sensitive data.
+A non-local binding requires an access token. Anyone with this token shares the same workspace, including its conversations and saved knowledge. There are no separate user accounts. Use HTTPS, appropriate network access controls, and filesystem permissions, and do not expose a workspace containing sensitive information without considering who can access it.
 
-Keep `.citewise/` out of version control. It contains generated indexes, chats, saved knowledge, and other private application state.
+CiteWise does not encrypt its workspace files. Keep `.citewise/` private and out of version control.
 
 ## Development
 
 ```bash
+git clone https://github.com/ravi-kot/citewise.git
+cd citewise
 uv sync --extra dev
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 ```
 
-The test suite uses a simulated model backend so it can run without downloading language models or requiring a GPU.
+Tests use a simulated model backend, so a GPU or model downloads are not required.
 
 Contributions, bug reports, and suggestions are welcome through [GitHub Issues](https://github.com/ravi-kot/citewise/issues).
 
 ## License
 
-CiteWise is licensed under the [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE)
+
+---
+
+The goal of CiteWise is simple: make it possible for anyone to build an assistant around the knowledge they value, with the models they choose, on the infrastructure they control.

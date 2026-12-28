@@ -28,12 +28,12 @@ answer cites its sources.
 Use the first of these that is available:
 
 ```bash
-uv tool install citewise          # if `uv` exists (preferred: isolated, puts `citewise` on PATH)
-pipx install citewise             # if `pipx` exists
-python -m pip install citewise    # otherwise; use a virtual environment if the system Python is managed
+uv tool install git+https://github.com/ravi-kot/citewise.git          # if `uv` exists (preferred: isolated, puts `citewise` on PATH)
+pipx install git+https://github.com/ravi-kot/citewise.git             # if `pipx` exists
+python -m pip install git+https://github.com/ravi-kot/citewise.git    # otherwise; use a virtual environment if the system Python is managed
 ```
 
-From a clone instead: `git clone <repo> && cd citewise && uv sync`, then prefix every command with `uv run`.
+From a clone instead: `git clone https://github.com/ravi-kot/citewise.git`, `cd citewise`, `uv sync`, then prefix every command with `uv run`.
 
 **Check:** `citewise --version` prints `citewise 0.1.0` or later.
 
@@ -119,7 +119,7 @@ passed with `--port`.
 | Port 8484 is in use | `citewise serve --port 8100` (any free port). |
 | The user wants access from other machines | `citewise serve --host 0.0.0.0`. An access token is printed; give it to the user. Recommend HTTPS (Caddy or nginx) before exposing it to the internet. |
 | YouTube links | No extra install. Captions are used. |
-| Local audio or video files, or pages without captions | `pip install "citewise[media]"` (several GB). For speaker labels, the user must accept the terms of `pyannote/speaker-diarization-community-1` on Hugging Face and run `hf auth login` themselves. |
+| Local audio or video files, or pages without captions | `pip install "citewise[media] @ git+https://github.com/ravi-kot/citewise.git"` (several GB). For speaker labels, the user must accept the terms of `pyannote/speaker-diarization-community-1` on Hugging Face and run `hf auth login` themselves. |
 | Video pages behind a login (course platforms) | Set `cookies_from_browser = "chrome"` (or the user's browser) under `[jobs]` in `citewise.toml`. citewise only reads pages. |
 | The owner's own writing | A folder such as `data/documents/` (role `primary`). |
 | The owner's lectures or videos | `data/videos/` (role `transcript`). |
@@ -152,7 +152,7 @@ To set a role explicitly, write `data/<folder>/collection.toml` with `role = "..
 | `indexed with <other model>` | `citewise index --force` (after the embedding model changed) |
 | `ask` exits 2: "I could not find this in your sources" | The library has nothing on that question. Add material, or rephrase the question. |
 | The first answer times out on a slow CPU | Raise `timeout` under `[models]` (in seconds), or use a GPU. |
-| `Transcription needs the media extra` | `pip install "citewise[media]"` |
+| `Transcription needs the media extra` | `pip install "citewise[media] @ git+https://github.com/ravi-kot/citewise.git"` |
 | Transcripts have no speaker labels | Hugging Face access to pyannote is missing: the user accepts the terms and runs `hf auth login`. |
 | YouTube asks to "confirm you're not a bot" | Set `cookies_from_browser` under `[jobs]`. Do not try to get around it in other ways. |
 
